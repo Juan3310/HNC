@@ -77,7 +77,6 @@ function Show-Story {
 }
 
 
-
 While ($true) {
     switch ($position) {
         "Main Menu" {
@@ -95,7 +94,7 @@ While ($true) {
                 "4" { $position = "Show Stories" }
                 "5" { $position = "Ask Stories" }
                 "6" { $position = "Job Stories" }
-                "7" { Write-Host "Exiting the program."
+                "7" { 
                     $position = "Exit"
                     break
                 }
@@ -191,5 +190,188 @@ While ($true) {
                 }
             }
         }
+        "New Stories" {
+            if (-not $inspecting) {
+                $thisId = $newstories
+
+                if (-not $skipStoryList) {
+                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
+                    Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                $skipStoryList = $false
+                
+                $currentstories = $activestories
+
+                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+
+                if ($choice -in 1..$activestories) {
+                    Show-Story -storyIds $thisId -choice $choice
+                    $inspecting = $true
+                }
+                elseif ($choice -eq "Q") {
+                    $activestories += $add
+
+                    if ($activestories -gt $thisId.Count) {
+                        Write-Host "No more stories available."
+                        $activestories = $thisId.Count
+                    }
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+            else {
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                if ($choice -eq "Q") {
+                    $inspecting = $false
+                    $skipStoryList = $true
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+        }
+        "Show Stories" {
+            if (-not $inspecting) {
+                $thisId = $showstories
+
+                if (-not $skipStoryList) {
+                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
+                    Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                $skipStoryList = $false
+                
+                $currentstories = $activestories
+
+                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+
+                if ($choice -in 1..$activestories) {
+                    Show-Story -storyIds $thisId -choice $choice
+                    $inspecting = $true
+                }
+                elseif ($choice -eq "Q") {
+                    $activestories += $add
+
+                    if ($activestories -gt $thisId.Count) {
+                        Write-Host "No more stories available."
+                        $activestories = $thisId.Count
+                    }
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+            else {
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                if ($choice -eq "Q") {
+                    $inspecting = $false
+                    $skipStoryList = $true
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+        }
+        "Ask Stories" {
+            if (-not $inspecting) {
+                $thisId = $askstories
+
+                if (-not $skipStoryList) {
+                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
+                    Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                $skipStoryList = $false
+                
+                $currentstories = $activestories
+
+                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+
+                if ($choice -in 1..$activestories) {
+                    Show-Story -storyIds $thisId -choice $choice
+                    $inspecting = $true
+                }
+                elseif ($choice -eq "Q") {
+                    $activestories += $add
+
+                    if ($activestories -gt $thisId.Count) {
+                        Write-Host "No more stories available."
+                        $activestories = $thisId.Count
+                    }
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+            else {
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                if ($choice -eq "Q") {
+                    $inspecting = $false
+                    $skipStoryList = $true
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+        }
+        "Job Stories" {
+            if (-not $inspecting) {
+                $thisId = $jobstories
+
+                if (-not $skipStoryList) {
+                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
+                    Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                $skipStoryList = $false
+                
+                $currentstories = $activestories
+
+                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+
+                if ($choice -in 1..$activestories) {
+                    Show-Story -storyIds $thisId -choice $choice
+                    $inspecting = $true
+                }
+                elseif ($choice -eq "Q") {
+                    $activestories += $add
+
+                    if ($activestories -gt $thisId.Count) {
+                        Write-Host "No more stories available."
+                        $activestories = $thisId.Count
+                    }
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+            else {
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                if ($choice -eq "Q") {
+                    $inspecting = $false
+                    $skipStoryList = $true
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+        }
+    }
+    if ($position -eq "Exit") {
+        break
     }
 }
