@@ -35,12 +35,13 @@ function Get-Story {
 
 function Show-StoryDetails {
     param (
-        [int]$storyId
+        [int]$storyId,
+        [string]$label
     )
     Clear-Host
     $story = Get-Story -storyId $storyId
     Write-Host "Title: $($story.title)"
-    Write-Host "URL: $($story.url)"
+    Write-Host "URL: `e]8;;$($story.url)`e\$label`e]8;;`e\"
     Write-Host "Score: $($story.score)"
     Write-Host "By: $($story.by)"
     Write-Host "Time: $(Get-Date -UnixTimeSeconds $($story.time))"
@@ -79,7 +80,7 @@ function Show-Story {
         [string]$choice
     )
     $storyId = $storyIds[$choice - 1]
-    Show-StoryDetails -storyId $storyId
+    Show-StoryDetails -storyId $storyId -label "Access Story Here"
 }
 
 
