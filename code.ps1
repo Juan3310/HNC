@@ -14,6 +14,11 @@ $skipStoryList = $false
 
 $storyCache = @{}
 
+function Remove-Line {
+    Write-Host "`e[1A" -NoNewline
+    Write-Host "`e[2K" -NoNewline
+}
+
 function Get-Story {
     param (
         [int]$storyId
@@ -32,6 +37,7 @@ function Show-StoryDetails {
     param (
         [int]$storyId
     )
+    Clear-Host
     $story = Get-Story -storyId $storyId
     Write-Host "Title: $($story.title)"
     Write-Host "URL: $($story.url)"
@@ -82,6 +88,7 @@ While ($true) {
         "Main Menu" {
             $activestories = 5
             $currentstories = 0
+            Clear-Host
             Write-Host "1. Top Stories  |   4. Show Stories"
             Write-Host "2. Best Stories |   5. Ask Stories"
             Write-Host "3. New Stories  |   6. Job Stories"
@@ -105,8 +112,15 @@ While ($true) {
                 $thisId = $topstories
 
                 if (-not $skipStoryList) {
-                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
                     Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                else {
+                    $i = 1
+                    foreach ($storyId in $thisId[0..($activestories - 1)]) {
+                        $story = Get-Story -storyId $storyId
+                        Write-Host "$($i). $($story.title)"
+                        $i++
+                    }
                 }
                 $skipStoryList = $false
                 
@@ -119,6 +133,8 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
+                    Remove-Line
+
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -135,6 +151,7 @@ While ($true) {
             else {
                 $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
                 if ($choice -eq "Q") {
+                    Clear-Host
                     $inspecting = $false
                     $skipStoryList = $true
                 }
@@ -150,8 +167,15 @@ While ($true) {
                 $thisId = $beststories
 
                 if (-not $skipStoryList) {
-                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
                     Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                else {
+                    $i = 1
+                    foreach ($storyId in $thisId[0..($activestories - 1)]) {
+                        $story = Get-Story -storyId $storyId
+                        Write-Host "$($i). $($story.title)"
+                        $i++
+                    }
                 }
                 $skipStoryList = $false
                 
@@ -164,6 +188,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
+                    Remove-Line
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -180,6 +205,7 @@ While ($true) {
             else {
                 $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
                 if ($choice -eq "Q") {
+                    Clear-Host
                     $inspecting = $false
                     $skipStoryList = $true
                 }
@@ -195,8 +221,15 @@ While ($true) {
                 $thisId = $newstories
 
                 if (-not $skipStoryList) {
-                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
                     Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                else {
+                    $i = 1
+                    foreach ($storyId in $thisId[0..($activestories - 1)]) {
+                        $story = Get-Story -storyId $storyId
+                        Write-Host "$($i). $($story.title)"
+                        $i++
+                    }
                 }
                 $skipStoryList = $false
                 
@@ -209,6 +242,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
+                    Remove-Line
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -225,6 +259,7 @@ While ($true) {
             else {
                 $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
                 if ($choice -eq "Q") {
+                    Clear-Host
                     $inspecting = $false
                     $skipStoryList = $true
                 }
@@ -240,8 +275,15 @@ While ($true) {
                 $thisId = $showstories
 
                 if (-not $skipStoryList) {
-                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
                     Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                else {
+                    $i = 1
+                    foreach ($storyId in $thisId[0..($activestories - 1)]) {
+                        $story = Get-Story -storyId $storyId
+                        Write-Host "$($i). $($story.title)"
+                        $i++
+                    }
                 }
                 $skipStoryList = $false
                 
@@ -254,6 +296,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
+                    Remove-Line
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -270,6 +313,7 @@ While ($true) {
             else {
                 $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
                 if ($choice -eq "Q") {
+                    Clear-Host
                     $inspecting = $false
                     $skipStoryList = $true
                 }
@@ -285,8 +329,15 @@ While ($true) {
                 $thisId = $askstories
 
                 if (-not $skipStoryList) {
-                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
                     Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                else {
+                    $i = 1
+                    foreach ($storyId in $thisId[0..($activestories - 1)]) {
+                        $story = Get-Story -storyId $storyId
+                        Write-Host "$($i). $($story.title)"
+                        $i++
+                    }
                 }
                 $skipStoryList = $false
                 
@@ -299,6 +350,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
+                    Remove-Line
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -315,6 +367,7 @@ While ($true) {
             else {
                 $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
                 if ($choice -eq "Q") {
+                    Clear-Host
                     $inspecting = $false
                     $skipStoryList = $true
                 }
@@ -330,8 +383,15 @@ While ($true) {
                 $thisId = $jobstories
 
                 if (-not $skipStoryList) {
-                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
                     Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                else {
+                    $i = 1
+                    foreach ($storyId in $thisId[0..($activestories - 1)]) {
+                        $story = Get-Story -storyId $storyId
+                        Write-Host "$($i). $($story.title)"
+                        $i++
+                    }
                 }
                 $skipStoryList = $false
                 
@@ -344,6 +404,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
+                    Remove-Line
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -360,6 +421,7 @@ While ($true) {
             else {
                 $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
                 if ($choice -eq "Q") {
+                    Clear-Host
                     $inspecting = $false
                     $skipStoryList = $true
                 }
