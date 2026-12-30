@@ -9,11 +9,14 @@ $jobstories = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/jobs
 $position = "Main Menu"
 
 $add = 5
+$inspecting = $false
 
 
 While ($true) {
     switch ($position) {
         "Main Menu" {
+            $activestories = 5
+            $currentstories = 0
             Write-Host "1. Top Stories  |   4. Show Stories"
             Write-Host "2. Best Stories |   5. Ask Stories"
             Write-Host "3. New Stories  |   6. Job Stories"
@@ -26,49 +29,55 @@ While ($true) {
                 "4" { $position = "Show Stories" }
                 "5" { $position = "Ask Stories" }
                 "6" { $position = "Job Stories" }
-                "7" { break }
+                "7" { Write-Host "Exiting the program."
+                    break 
+                }
             }
         }
         "Top Stories" {
-            Write-Host "Look at the top stories currently  OR  press any key to go back to the main menu"
-            $i = 1
-            $activestories = 5
-            foreach ($storyId in $topstories[0..($activestories - 1)]) {
-                $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
-                Write-Host "$i. $($story.title)"
-                $i++
-            }
-            $choice = Read-Host "Enter your choice  OR  press Q to see more"
-            switch ($choice) {
-                "1" { $storyId = $topstories[0] }
-                "2" { $storyId = $topstories[1] }
-                "3" { $storyId = $topstories[2] }
-                "4" { $storyId = $topstories[3] }
-                "5" { $storyId = $topstories[4] }
-                "Q" {
-                foreach ($storyId in $topstories[$activestories..($activestories + $add - 1)]) {
-                $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
-                Write-Host "$i. $($story.title)"
-                $i++
+            if (-not $inspecting) {
+                Write-Host "$currentstories, $activestories"
+                Write-Host "Look at the top stories currently  OR  press any key to go back to the main menu"
+                $i = 1
+                  
+                foreach ($storyId in $topstories[$currentstories..($activestories - 1)]) {
+                    $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
+                    Write-Host "$($currentstories + $i). $($story.title)"
+                    $i++
                 }
-                $activestories += $add
+                
+                $currentstories = $activestories
+                $choice = Read-Host "Enter your choice  OR  press Q to see more"
+
+                if ($choice -in 1..$activestories) {
+                    $storyId = $topstories[$choice - 1]
+                    $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
+                    Write-Host "Title: $($story.title)"
+                    Write-Host "URL: $($story.url)"
+                    Write-Host "Score: $($story.score)"
+                    Write-Host "By: $($story.by)"
+                    Write-Host "Time: $(Get-Date -UnixTimeSeconds $($story.time))"
+                    $inspecting = $true
                 }
-                default {
+                elseif ($choice -eq "Q") {
+                    $activestories += $add
+                    if ($activestories -gt $topstories.Count) {
+                        Write-Host "No more stories available."
+                        $activestories = $topstories.Count
+                    }
+                }
+                else {
                     $position = "Main Menu"
+                    $inspecting = $false
                     break
                 }
             }
-
-            if (-not $storyId) {
-                continue
+            else {
+                $choice = Read-Host "Press Q to go back"
+                if ($choice -eq "Q") {
+                    $inspecting = $false
+                }
             }
-
-            $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
-            Write-Host "Title: $($story.title)"
-            Write-Host "URL: $($story.url)"
-            Write-Host "Score: $($story.score)"
-            Write-Host "By: $($story.by)"
-            Write-Host "Time: $(Get-Date -UnixTimeSeconds $($story.time))"
         }
         # Add cases for other story types
     }
