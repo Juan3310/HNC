@@ -28,6 +28,55 @@ function Get-Story {
     return $story
 }
 
+function Show-StoryDetails {
+    param (
+        [int]$storyId
+    )
+    $story = Get-Story -storyId $storyId
+    Write-Host "Title: $($story.title)"
+    Write-Host "URL: $($story.url)"
+    Write-Host "Score: $($story.score)"
+    Write-Host "By: $($story.by)"
+    Write-Host "Time: $(Get-Date -UnixTimeSeconds $($story.time))"
+}
+
+function Step-Stories {
+    param (
+        [int[]]$storyIds,
+        [int]$current,
+        [int]$active
+    )
+    $i = 1
+    
+    if ($storyIds.Count -gt 5) {
+        foreach ($storyId in $storyIds[$current..($active - 1)]) {
+            $story = Get-Story -storyId $storyId
+            Write-Host "$($current + $i). $($story.title)"
+            $i++
+        }
+    }
+    elseif ($storyIds.Count -le 5 -and $storyIds.Count -gt 0) {
+        foreach ($storyId in $storyIds) {
+            $story = Get-Story -storyId $storyId
+            Write-Host "$($current + $i). $($story.title)"
+            $i++
+        }
+    }
+    elseif ($storyIds.Count -eq 0 -or $current -ge $storyIds.Count) {
+        Write-Host "No stories available."
+    }
+}
+
+function Show-Story {
+    param (
+        [int[]]$storyIds,
+        [string]$choice
+    )
+    $storyId = $storyIds[$choice - 1]
+    Show-StoryDetails -storyId $storyId
+}
+
+
 
 While ($true) {
     switch ($position) {
@@ -47,43 +96,35 @@ While ($true) {
                 "5" { $position = "Ask Stories" }
                 "6" { $position = "Job Stories" }
                 "7" { Write-Host "Exiting the program."
-                    break 
+                    $position = "Exit"
+                    break
                 }
             }
         }
         "Top Stories" {
             if (-not $inspecting) {
-                Write-Host "$currentstories, $activestories"
+                $thisId = $topstories
+
                 if (-not $skipStoryList) {
-                    Write-Host "Look at the top stories currently  OR  press 0 to go back to the main menu"
-                    $i = 1
-                      
-                    foreach ($storyId in $topstories[$currentstories..($activestories - 1)]) {
-                        $story = Get-Story -storyId $storyId
-                        Write-Host "$($currentstories + $i). $($story.title)"
-                        $i++
-                    }
+                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
+                    Step-Stories -storyIds $thisId -current $currentstories -active $activestories
                 }
                 $skipStoryList = $false
                 
                 $currentstories = $activestories
+
                 $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
 
                 if ($choice -in 1..$activestories) {
-                    $storyId = $topstories[$choice - 1]
-                    $story = Get-Story -storyId $storyId
-                    Write-Host "Title: $($story.title)"
-                    Write-Host "URL: $($story.url)"
-                    Write-Host "Score: $($story.score)"
-                    Write-Host "By: $($story.by)"
-                    Write-Host "Time: $(Get-Date -UnixTimeSeconds $($story.time))"
+                    Show-Story -storyIds $thisId -choice $choice
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
                     $activestories += $add
-                    if ($activestories -gt $topstories.Count) {
+
+                    if ($activestories -gt $thisId.Count) {
                         Write-Host "No more stories available."
-                        $activestories = $topstories.Count
+                        $activestories = $thisId.Count
                     }
                 }
                 elseif ($choice -eq "0") {
@@ -93,13 +134,62 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back"
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
                 if ($choice -eq "Q") {
                     $inspecting = $false
                     $skipStoryList = $true
                 }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
             }
         }
-        # Add cases for other story types
+        "Best Stories" {
+            if (-not $inspecting) {
+                $thisId = $beststories
+
+                if (-not $skipStoryList) {
+                    Write-Host "Look at the stories currently  OR  press 0 to go back to the main menu"
+                    Step-Stories -storyIds $thisId -current $currentstories -active $activestories
+                }
+                $skipStoryList = $false
+                
+                $currentstories = $activestories
+
+                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+
+                if ($choice -in 1..$activestories) {
+                    Show-Story -storyIds $thisId -choice $choice
+                    $inspecting = $true
+                }
+                elseif ($choice -eq "Q") {
+                    $activestories += $add
+
+                    if ($activestories -gt $thisId.Count) {
+                        Write-Host "No more stories available."
+                        $activestories = $thisId.Count
+                    }
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+            else {
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                if ($choice -eq "Q") {
+                    $inspecting = $false
+                    $skipStoryList = $true
+                }
+                elseif ($choice -eq "0") {
+                    $position = "Main Menu"
+                    $inspecting = $false
+                    break
+                }
+            }
+        }
     }
 }
