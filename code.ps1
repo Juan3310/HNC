@@ -10,6 +10,23 @@ $position = "Main Menu"
 
 $add = 5
 $inspecting = $false
+$skipStoryList = $false
+
+$storyCache = @{}
+
+function Get-Story {
+    param (
+        [int]$storyId
+    )
+
+    if ($storyCache.ContainsKey($storyId)) {
+        return $storyCache[$storyId]
+    }
+    
+    $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
+    $storyCache[$storyId] = $story
+    return $story
+}
 
 
 While ($true) {
@@ -37,21 +54,24 @@ While ($true) {
         "Top Stories" {
             if (-not $inspecting) {
                 Write-Host "$currentstories, $activestories"
-                Write-Host "Look at the top stories currently  OR  press any key to go back to the main menu"
-                $i = 1
-                  
-                foreach ($storyId in $topstories[$currentstories..($activestories - 1)]) {
-                    $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
-                    Write-Host "$($currentstories + $i). $($story.title)"
-                    $i++
+                if (-not $skipStoryList) {
+                    Write-Host "Look at the top stories currently  OR  press 0 to go back to the main menu"
+                    $i = 1
+                      
+                    foreach ($storyId in $topstories[$currentstories..($activestories - 1)]) {
+                        $story = Get-Story -storyId $storyId
+                        Write-Host "$($currentstories + $i). $($story.title)"
+                        $i++
+                    }
                 }
+                $skipStoryList = $false
                 
                 $currentstories = $activestories
-                $choice = Read-Host "Enter your choice  OR  press Q to see more"
+                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
 
                 if ($choice -in 1..$activestories) {
                     $storyId = $topstories[$choice - 1]
-                    $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
+                    $story = Get-Story -storyId $storyId
                     Write-Host "Title: $($story.title)"
                     Write-Host "URL: $($story.url)"
                     Write-Host "Score: $($story.score)"
@@ -66,7 +86,7 @@ While ($true) {
                         $activestories = $topstories.Count
                     }
                 }
-                else {
+                elseif ($choice -eq "0") {
                     $position = "Main Menu"
                     $inspecting = $false
                     break
@@ -76,6 +96,7 @@ While ($true) {
                 $choice = Read-Host "Press Q to go back"
                 if ($choice -eq "Q") {
                     $inspecting = $false
+                    $skipStoryList = $true
                 }
             }
         }
