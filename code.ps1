@@ -6,6 +6,9 @@ $showstories = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/sho
 $askstories = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/askstories.json"
 $jobstories = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/jobstories.json"
 
+$x = $([char]27)
+$x
+
 $position = "Main Menu"
 
 $add = 5
@@ -119,14 +122,14 @@ function Step-Stories {
     if ($storyIds.Count -gt 5) {
         foreach ($storyId in $storyIds[$current..($active - 1)]) {
             $story = Get-Object -ObjectId $storyId
-            Write-Host "$($current + $i). $($story.title)"
+            Write-Host "$x[34m$($current + $i). $x[37m$($story.title)$x[0m"
             $i++
         }
     }
     elseif ($storyIds.Count -le 5 -and $storyIds.Count -gt 0) {
         foreach ($storyId in $storyIds) {
             $story = Get-Object -ObjectId $storyId
-            Write-Host "$($current + $i). $($story.title)"
+            Write-Host "$x[34m$($current + $i). $x[37m$($story.title)$x[0m"
             $i++
         }
     }
@@ -138,10 +141,24 @@ function Step-Stories {
 function Show-Story {
     param (
         [int[]]$storyIds,
-        [string]$choice
+        [string]$choice,
+        [ref]$inspecting,
+        [ref]$skipStoryList
     )
     $storyId = $storyIds[$choice - 1]
     Show-StoryDetails -storyId $storyId -label "Access Story Here"
+
+    $choice = Read-Host "$x[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
+    if ($choice -eq "Q") {
+        Clear-Host
+        $inspecting = $false
+        $skipStoryList = $true
+    }
+    elseif ($choice -eq "0") {
+        $position = "Main Menu"
+        $inspecting = $false
+        break
+    }
 }
 
 
@@ -152,11 +169,12 @@ While ($true) {
             $currentstories = 0
             $commentCounter = 0
             Clear-Host
-            Write-Host "1. Top Stories  |   4. Show Stories"
-            Write-Host "2. Best Stories |   5. Ask Stories"
-            Write-Host "3. New Stories  |   6. Job Stories"
-            Write-Host "7. Exit"
-            $choice = Read-Host "Enter your choice"
+            Write-Host "$x[34m1.$x[0m $x[37mTop$x[0m Stories    |   $x[34m4.$x[0m $x[37mShow$x[0m Stories"
+            Write-Host "$x[34m2.$x[0m $x[37mBest$x[0m Stories   |   $x[34m5.$x[0m $x[37mAsk$x[0m Stories"
+            Write-Host "$x[34m3.$x[0m $x[37mNew$x[0m Stories    |   $x[34m6.$x[0m $x[37mJob$x[0m Stories"
+            Write-Host "$x[34m7.$x[0m $x[37mSaved$x[0m Stories  |   $x[34m8.$x[0m $x[33mSearch...$x[0m"
+            Write-Host "$x[31m0.$x[0m $x[37mExit$x[0m"
+            $choice = Read-Host "$x[37mEnter your choice$x[0m"
             switch ($choice) {
                 "1" { $position = "Top Stories" }
                 "2" { $position = "Best Stories" }
@@ -164,7 +182,9 @@ While ($true) {
                 "4" { $position = "Show Stories" }
                 "5" { $position = "Ask Stories" }
                 "6" { $position = "Job Stories" }
-                "7" { 
+                "7" { $position = "Saved Stories" }
+                "8" { $position = "Search Stories" }
+                "0" { 
                     $position = "Exit"
                     break
                 }
@@ -181,7 +201,7 @@ While ($true) {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
                         $story = Get-Object -ObjectId $storyId
-                        Write-Host "$($i). $($story.title)"
+                        Write-Host "$x[34m$($i). $x[37m$($story.title)$x[0m"
                         $i++
                     }
                 }
@@ -189,10 +209,10 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+                $choice = Read-Host "$x[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$x[0m"
 
                 if ($choice -in 1..$activestories) {
-                    Show-Story -storyIds $thisId -choice $choice
+                    Show-Story -storyIds $thisId -choice $choice -inspecting ([ref]$inspecting) -skipStoryList ([ref]$skipStoryList)
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
@@ -216,7 +236,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m" 
+                $choice = Read-Host "$x[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m" 
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -240,7 +260,7 @@ While ($true) {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
                         $story = Get-Object -ObjectId $storyId
-                        Write-Host "$($i). $($story.title)"
+                        Write-Host "$x[34m$($i). $x[37m$($story.title)$x[0m"
                         $i++
                     }
                 }
@@ -248,10 +268,10 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "$([char]27)[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$([char]27)[0m"
+                $choice = Read-Host "$x[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$x[0m"
 
                 if ($choice -in 1..$activestories) {
-                    Show-Story -storyIds $thisId -choice $choice
+                    Show-Story -storyIds $thisId -choice $choice -inspecting ([ref]$inspecting) -skipStoryList ([ref]$skipStoryList)
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
@@ -294,7 +314,7 @@ While ($true) {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
                         $story = Get-Object -ObjectId $storyId
-                        Write-Host "$($i). $($story.title)"
+                        Write-Host "$x[34m$($i). $x[37m$($story.title)$x[0m"
                         $i++
                     }
                 }
@@ -302,10 +322,10 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "$([char]27)[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$([char]27)[0m"
+                $choice = Read-Host "$x[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$x[0m"
 
                 if ($choice -in 1..$activestories) {
-                    Show-Story -storyIds $thisId -choice $choice
+                    Show-Story -storyIds $thisId -choice $choice -inspecting ([ref]$inspecting) -skipStoryList ([ref]$skipStoryList)
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
@@ -348,7 +368,7 @@ While ($true) {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
                         $story = Get-Object -ObjectId $storyId
-                        Write-Host "$($i). $($story.title)"
+                        Write-Host "$x[34m$($i). $x[37m$($story.title)$x[0m"
                         $i++
                     }
                 }
@@ -356,10 +376,10 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+                $choice = Read-Host "$x[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$x[0m"
 
                 if ($choice -in 1..$activestories) {
-                    Show-Story -storyIds $thisId -choice $choice
+                    Show-Story -storyIds $thisId -choice $choice -inspecting ([ref]$inspecting) -skipStoryList ([ref]$skipStoryList)
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
@@ -378,7 +398,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
+                $choice = Read-Host "$x[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -402,7 +422,7 @@ While ($true) {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
                         $story = Get-Object -ObjectId $storyId
-                        Write-Host "$($i). $($story.title)"
+                        Write-Host "$x[34m$($i). $x[37m$($story.title)$x[0m"
                         $i++
                     }
                 }
@@ -410,10 +430,10 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+                $choice = Read-Host "$x[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$x[0m"
 
                 if ($choice -in 1..$activestories) {
-                    Show-Story -storyIds $thisId -choice $choice
+                    Show-Story -storyIds $thisId -choice $choice -inspecting ([ref]$inspecting) -skipStoryList ([ref]$skipStoryList)
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
@@ -432,7 +452,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
+                $choice = Read-Host "$x[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -456,7 +476,7 @@ While ($true) {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
                         $story = Get-Object -ObjectId $storyId
-                        Write-Host "$($i). $($story.title)"
+                        Write-Host "$x[34m$($i). $x[37m$($story.title)$x[0m"
                         $i++
                     }
                 }
@@ -464,10 +484,10 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+                $choice = Read-Host "$x[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$x[0m"
 
                 if ($choice -in 1..$activestories) {
-                    Show-Story -storyIds $thisId -choice $choice
+                    Show-Story -storyIds $thisId -choice $choice -inspecting ([ref]$inspecting) -skipStoryList ([ref]$skipStoryList)
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
@@ -486,7 +506,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
+                $choice = Read-Host "$x [97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -497,6 +517,37 @@ While ($true) {
                     $inspecting = $false
                     break
                 }
+            }
+        }
+        "Search Stories" {
+            Clear-Host
+            $searchTerm = Read-Host "$x[97;41mEnter a search term (or press Enter to go back)$x[0m"
+            if ([string]::IsNullOrWhiteSpace($searchTerm)) {
+                $position = "Main Menu"
+                continue
+            }
+            Clear-Host
+            $i = 0
+            $searchResults = Invoke-RestMethod -Uri "http://hn.algolia.com/api/v1/search?query=$searchTerm"
+            
+            foreach ($result in $searchResults.hits) {
+                if ($i -ge 10) {
+                    break
+                }
+                Get-Object -ObjectId $result.objectID | Out-Null
+                Write-Host "$x[34m$($i + 1). $x[37m$($result.title)$x[0m"
+                $i++
+            }
+            if ($i -eq 0) {
+                Write-Host "$x[31mNo results found for '$searchTerm'.$x[0m"
+            }
+            $choice = Read-Host "$x[97;41mView details for a story, or press Enter to go back$x[0m"
+            if ([string]::IsNullOrWhiteSpace($choice)) {
+                $position = "Main Menu"
+                continue
+            }
+            else {
+                Show-Story -storyIds $searchResults.hits.objectID -choice $choice -inspecting ([ref]$inspecting) -skipStoryList ([ref]$skipStoryList) 
             }
         }
     }
