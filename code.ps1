@@ -12,25 +12,63 @@ $add = 5
 $inspecting = $false
 $skipStoryList = $false
 
+$commentCounter = 0
+
 $storyCache = @{}
 
-function Remove-Line {
-    Write-Host "`e[1A" -NoNewline
-    Write-Host "`e[2K" -NoNewline
+function Remove-Lines {
+    param (
+        [int]$count
+    )
+    for ($i = 0; $i -lt $count; $i++) {
+        Write-Host "`e[1A" -NoNewline
+        Write-Host "`e[2K" -NoNewline
+    }
 }
 
-function Get-Story {
+function Get-Object {
     param (
-        [int]$storyId
+        [int]$ObjectId
     )
 
-    if ($storyCache.ContainsKey($storyId)) {
-        return $storyCache[$storyId]
+    if ($storyCache.ContainsKey($ObjectId)) {
+        return $storyCache[$ObjectId]
     }
     
-    $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$storyId.json"
-    $storyCache[$storyId] = $story
+    $story = Invoke-RestMethod -Uri "https://hacker-news.firebaseio.com/v0/item/$ObjectId.json"
+    $storyCache[$ObjectId] = $story
     return $story
+}
+
+function Show-Comment {
+    param (
+        [int]$ObjectId,
+        [int]$depth = 0,
+        [ref]$commentCounter
+    )
+    $object = Get-Object -ObjectId $ObjectId
+
+    $maxComments = 8
+
+    if ($depth -gt 3) {
+        return
+    }
+    
+
+    if ($object.kids -and $object.kids.Count -gt 0) {
+        foreach ($kidId in $object.kids) {
+            $comment = Get-Object -ObjectId $kidId
+            Write-Host (" " * ($depth * 4)) + "`e[32m$($comment.by)`e[0m: $($comment.text)"
+            $commentCounter.Value++
+            if ($commentCounter.Value -ge $maxComments) {
+                break
+            }
+            Show-Comment -ObjectId $comment.id -depth ($depth + 1) -commentCounter $commentCounter
+        }
+    }
+    elseif ($depth -eq 1 -and $object.kids -eq $null) {
+        Write-Host (" " * ($depth * 4)) + "`e[31mNothing...`e[0m"
+    }
 }
 
 function Show-StoryDetails {
@@ -39,12 +77,35 @@ function Show-StoryDetails {
         [string]$label
     )
     Clear-Host
-    $story = Get-Story -storyId $storyId
-    Write-Host "Title: $($story.title)"
-    Write-Host "URL: `e]8;;$($story.url)`e\$label`e]8;;`e\"
-    Write-Host "Score: $($story.score)"
-    Write-Host "By: $($story.by)"
-    Write-Host "Time: $(Get-Date -UnixTimeSeconds $($story.time))"
+    $story = Get-Object -ObjectId $storyId
+
+    $labelRNG = @("Access Story Here", "Check it out", "View Full Story", "Read about it", "Go to Article")
+    $labelId = Get-Random -Minimum 0 -Maximum $labelRNG.Length
+
+    $label = $labelRNG[$labelId]
+    $byLabel = "Published by `e[31m$($story.by)`e[0m on `e[33m$(Get-Date -UnixTimeSeconds $($story.time))`e[0m" + "    |   Score: `e[32m$($story.score)`e[0m"
+    $titleLabel = "`e[36m$($story.title)`e[0m".PadLeft(10 + $story.title.Length).PadRight(10)
+
+    $i = 0
+
+    
+    Write-Host "$titleLabel".PadLeft(9 + $titleLabel.Length)
+    if ($($byLabel.Length - 27) -gt $titleLabel.Length) {
+        Write-Host "=".PadRight($byLabel.Length - 17, "=")
+        $i = $byLabel.Length - 17
+    }
+    else {
+        Write-Host "=".PadRight($titleLabel.Length + 10, "=")
+        $i = $titleLabel.Length + 10
+    }
+    Write-Host " "
+    Write-Host "$byLabel".PadRight(10)
+    Write-Host " "
+    Write-Host "`e]8;;$($story.url)`e\$label`e]8;;`e\" -ForegroundColor DarkBlue -BackgroundColor White
+    Write-Host " "
+    
+    Write-Host "`e[33mPeople say...`e[0m".PadLeft(29, "=").PadRight($($i + 9), "=")
+    Show-Comment -ObjectId $story.id -depth 1 -commentCounter ([ref]$commentCounter)
 }
 
 function Step-Stories {
@@ -57,14 +118,14 @@ function Step-Stories {
     
     if ($storyIds.Count -gt 5) {
         foreach ($storyId in $storyIds[$current..($active - 1)]) {
-            $story = Get-Story -storyId $storyId
+            $story = Get-Object -ObjectId $storyId
             Write-Host "$($current + $i). $($story.title)"
             $i++
         }
     }
     elseif ($storyIds.Count -le 5 -and $storyIds.Count -gt 0) {
         foreach ($storyId in $storyIds) {
-            $story = Get-Story -storyId $storyId
+            $story = Get-Object -ObjectId $storyId
             Write-Host "$($current + $i). $($story.title)"
             $i++
         }
@@ -89,6 +150,7 @@ While ($true) {
         "Main Menu" {
             $activestories = 5
             $currentstories = 0
+            $commentCounter = 0
             Clear-Host
             Write-Host "1. Top Stories  |   4. Show Stories"
             Write-Host "2. Best Stories |   5. Ask Stories"
@@ -118,7 +180,7 @@ While ($true) {
                 else {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
-                        $story = Get-Story -storyId $storyId
+                        $story = Get-Object -ObjectId $storyId
                         Write-Host "$($i). $($story.title)"
                         $i++
                     }
@@ -134,7 +196,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
-                    Remove-Line
+                    Remove-Lines -count 1
 
                     $activestories += $add
 
@@ -148,9 +210,13 @@ While ($true) {
                     $inspecting = $false
                     break
                 }
+                else {
+                    Clear-Host
+                    $skipStoryList = $true
+                }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -173,7 +239,7 @@ While ($true) {
                 else {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
-                        $story = Get-Story -storyId $storyId
+                        $story = Get-Object -ObjectId $storyId
                         Write-Host "$($i). $($story.title)"
                         $i++
                     }
@@ -189,7 +255,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
-                    Remove-Line
+                    Remove-Lines -count 1
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -204,7 +270,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -227,7 +293,7 @@ While ($true) {
                 else {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
-                        $story = Get-Story -storyId $storyId
+                        $story = Get-Object -ObjectId $storyId
                         Write-Host "$($i). $($story.title)"
                         $i++
                     }
@@ -243,7 +309,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
-                    Remove-Line
+                    Remove-Lines -count 1
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -258,7 +324,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -281,7 +347,7 @@ While ($true) {
                 else {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
-                        $story = Get-Story -storyId $storyId
+                        $story = Get-Object -ObjectId $storyId
                         Write-Host "$($i). $($story.title)"
                         $i++
                     }
@@ -297,7 +363,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
-                    Remove-Line
+                    Remove-Lines -count 1
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -312,7 +378,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -335,7 +401,7 @@ While ($true) {
                 else {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
-                        $story = Get-Story -storyId $storyId
+                        $story = Get-Object -ObjectId $storyId
                         Write-Host "$($i). $($story.title)"
                         $i++
                     }
@@ -351,7 +417,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
-                    Remove-Line
+                    Remove-Lines -count 1
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -366,7 +432,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -389,7 +455,7 @@ While ($true) {
                 else {
                     $i = 1
                     foreach ($storyId in $thisId[0..($activestories - 1)]) {
-                        $story = Get-Story -storyId $storyId
+                        $story = Get-Object -ObjectId $storyId
                         Write-Host "$($i). $($story.title)"
                         $i++
                     }
@@ -405,7 +471,7 @@ While ($true) {
                     $inspecting = $true
                 }
                 elseif ($choice -eq "Q") {
-                    Remove-Line
+                    Remove-Lines -count 1
                     $activestories += $add
 
                     if ($activestories -gt $thisId.Count) {
@@ -420,7 +486,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu"
+                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
