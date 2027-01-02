@@ -216,7 +216,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
+                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m" 
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -248,7 +248,7 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+                $choice = Read-Host "$([char]27)[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$([char]27)[0m"
 
                 if ($choice -in 1..$activestories) {
                     Show-Story -storyIds $thisId -choice $choice
@@ -270,7 +270,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
+                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m" 
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -302,7 +302,7 @@ While ($true) {
                 
                 $currentstories = $activestories
 
-                $choice = Read-Host "Enter your choice  OR  press 0 to go back  OR  press Q to see more"
+                $choice = Read-Host "$([char]27)[97;41mEnter your choice  OR  press 0 to go back  OR  press Q to see more$([char]27)[0m"
 
                 if ($choice -in 1..$activestories) {
                     Show-Story -storyIds $thisId -choice $choice
@@ -324,7 +324,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
+                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m" 
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -378,7 +378,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
+                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -432,7 +432,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
+                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
@@ -486,7 +486,7 @@ While ($true) {
                 }
             }
             else {
-                $choice = Read-Host "Press Q to go back  OR  0 to go back to the main menu" -BackgroundColor DarkRed -ForegroundColor White
+                $choice = Read-Host "$([char]27)[97;41mPress Q to go back  OR  0 to go back to the main menu$([char]27)[0m"
                 if ($choice -eq "Q") {
                     Clear-Host
                     $inspecting = $false
